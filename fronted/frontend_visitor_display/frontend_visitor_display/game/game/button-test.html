@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bear Runner Button Smoke Test</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: system-ui, "Microsoft YaHei", sans-serif;
+      background: #101820;
+      color: #f5f7fb;
+    }
+    .wrap {
+      display: grid;
+      grid-template-columns: minmax(640px, 1fr) 360px;
+      min-height: 100vh;
+    }
+    iframe {
+      width: 100%;
+      height: 100vh;
+      border: 0;
+      background: #000;
+    }
+    aside {
+      padding: 18px;
+      border-left: 1px solid rgba(255, 255, 255, 0.14);
+      background: #17212b;
+      overflow: auto;
+    }
+    h1 {
+      margin: 0 0 12px;
+      font-size: 20px;
+    }
+    button {
+      width: 100%;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      border: 0;
+      border-radius: 6px;
+      background: #ffd05a;
+      color: #2b2110;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    pre {
+      white-space: pre-wrap;
+      line-height: 1.45;
+      font-size: 13px;
+    }
+    .pass { color: #7ee0a8; }
+    .fail { color: #ff8a80; }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <iframe id="gameFrame" src="dist/index.html?button-test=1&debug=1" title="button test"></iframe>
+    <aside>
+      <h1>Button Smoke Test</h1>
+      <button id="run">Run test</button>
+      <pre id="log">Waiting for iframe...</pre>
+    </aside>
+  </main>
+  <script>
+    const frame = document.getElementById("gameFrame");
+    const logEl = document.getElementById("log");
+    const runButton = document.getElementById("run");
+    const origin = window.location.origin;
+    let homeMessages = 0;
+    let ready = false;
+
+    const write = (line, cls = "") => {
+      const marker = cls === "pass" ? "PASS " : cls === "fail" ? "FAIL " : ".... ";
+      logEl.textContent += `${marker}${line}\n`;
+      logEl.scrollTop = logEl.scrollHeight;
+    };
+
+    const resetLog = () => {
+      logEl.textContent = "";
+    };
+
+    window.addEventListener("message", (event) => {
+      if (event.source !== frame.contentWindow) return;
+      if (event.origin !== origin) return;
+      if (event.data && event.data.type === "bear-runner-ready") {
+        ready = true;
+        frame.contentWindow.postMessage({ type: "bear-runner-resume", refreshScale: true }, origin);
+        write("iframe ready", "pass");
+      }
+      if (event.data && event.data.type === "bear-runner-home") {
+        homeMessages += 1;
+        write("home message received", "pass");
+      }
+    });
+
+    const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+    const waitFor = async (name, predicate, timeoutMs = 5000) => {
+      const started = performance.now();
+      while (performance.now() - started < timeoutMs) {
+        if (predicate()) {
+          write(name, "pass");
+          return;
+        }
+        await wait(100);
+      }
+      throw new Error(`timeout: ${name}`);
+    };
+
+    const gameWindow = () => frame.contentWindow;
+    const gameDocument = () => frame.contentDocument || frame.contentWindow.document;
+    const gameRoot = () => gameDocument().getElementById("game-root");
+
+    const clickGamePoint = async (x, y) => {
+      const canvas = gameDocument().querySelector("canvas");
+      if (!canvas) throw new Error("game canvas not found");
+      const rect = canvas.getBoundingClientRect();
+      const clientX = rect.left + (x / 1280) * rect.width;
+      const clientY = rect.top + (y / 720) * rect.height;
+      ["pointerdown", "mousedown", "pointerup", "mouseup", "click"].forEach((type) => {
+        const event = new MouseEvent(type, {
+          bubbles: true,
+          cancelable: true,
+          view: gameWindow(),
+          clientX,
+          clientY,
+          button: 0,
+        });
+        canvas.dispatchEvent(event);
+      });
+      await wait(250);
+    };
+
+    const restartGameFrame = async () => {
+      ready = false;
+      homeMessages = 0;
+      frame.src = `dist/index.html?button-test=1&debug=1&reload=${Date.now()}`;
+      await waitFor("ready after reload", () => ready, 8000);
+      await waitFor("menu scene", () => gameRoot()?.dataset.scene === "menu");
+    };
+
+    const forceGameOver = async () => {
+      const game = gameWindow().__BearRunnerGame;
+      if (!game) throw new Error("__BearRunnerGame missing");
+      game.scene.start("GameOverScene", {
+        score: 12,
+        highScore: 34,
+        distanceScore: 12,
+        honeyCount: 0,
+        isNewRecord: false,
+      });
+      await waitFor("gameover scene", () => gameRoot()?.dataset.scene === "gameover");
+    };
+
+    const runSmokeTest = async () => {
+      resetLog();
+      try {
+        await restartGameFrame();
+
+        await clickGamePoint(818, 402);
+        await waitFor("start button switches to runner", () => gameRoot()?.dataset.scene === "runner");
+        await waitFor("runner becomes active", () => gameWindow().__BearRunnerState?.running === true, 5000);
+
+        frame.contentWindow.postMessage({ type: "bear-runner-reset" }, origin);
+        frame.contentWindow.postMessage({ type: "bear-runner-resume", refreshScale: true }, origin);
+        await waitFor("host reset returns to menu", () => gameRoot()?.dataset.scene === "menu");
+
+        await clickGamePoint(818, 402);
+        await waitFor("start after host reset switches to runner", () => gameRoot()?.dataset.scene === "runner");
+        await waitFor("runner active after host reset", () => gameWindow().__BearRunnerState?.running === true, 5000);
+
+        await clickGamePoint(1150, 684);
+        await waitFor("pause button pauses game", () => gameWindow().__BearRunnerState?.paused === true);
+
+        await clickGamePoint(640, 350);
+        await waitFor("resume button resumes game", () => gameWindow().__BearRunnerState?.paused === false);
+
+        await clickGamePoint(1150, 684);
+        await waitFor("pause before restart", () => gameWindow().__BearRunnerState?.paused === true);
+        await clickGamePoint(640, 420);
+        await waitFor("restart button returns to countdown", () => gameRoot()?.dataset.scene === "runner" && gameWindow().__BearRunnerState?.playerState === "countdown", 3000);
+
+        await clickGamePoint(1150, 684);
+        await waitFor("pause before home", () => gameWindow().__BearRunnerState?.paused === true);
+        await clickGamePoint(640, 490);
+        await waitFor("pause home emits message", () => homeMessages >= 1);
+
+        await restartGameFrame();
+        await clickGamePoint(818, 496);
+        await waitFor("menu home emits message", () => homeMessages >= 1);
+
+        await restartGameFrame();
+        await forceGameOver();
+        await clickGamePoint(620, 478);
+        await waitFor("gameover restart switches to runner", () => gameRoot()?.dataset.scene === "runner");
+
+        await forceGameOver();
+        await clickGamePoint(620, 558);
+        await waitFor("gameover home emits message", () => homeMessages >= 1);
+
+        write("all button checks passed", "pass");
+      } catch (error) {
+        write(error.message || String(error), "fail");
+      }
+    };
+
+    runButton.addEventListener("click", runSmokeTest);
+    frame.addEventListener("load", () => {
+      write("iframe loaded");
+    });
+  </script>
+</body>
+</html>

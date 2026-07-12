@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>熊出没 IP 安全值守台</title>
+  <link rel="stylesheet" href="control.css?v=staff-console-v2">
+</head>
+<body>
+  <main class="console-shell">
+    <header class="console-header">
+      <div><p class="eyebrow">Ascend 310B Staff Console</p><h1>熊出没 IP 安全值守台</h1></div>
+      <div class="header-status" aria-label="系统状态">
+        <span class="status-chip system-chip" id="systemStatus" data-tone="pending">● 系统连接中</span>
+        <span class="status-chip" id="modeStatus" data-tone="neutral">当前模式：动作互动</span>
+        <span class="technical-header" id="backendStatus"></span><span class="technical-header" id="recognitionStatus"></span><span class="technical-header" id="previewStatus"></span>
+      </div>
+    </header>
+
+    <section class="console-workspace">
+      <section class="live-panel" aria-label="实时安全视频">
+        <div class="video-toolbar">
+          <div><strong id="activeCameraName">安全摄像头 1</strong><span class="video-live-label" id="videoLiveLabel" data-tone="pending">连接中</span></div>
+          <label>当前摄像头
+            <select id="cameraSelect" aria-label="选择安全摄像头"></select>
+          </label>
+        </div>
+        <div class="video-stage" id="videoStage">
+          <div class="stage-badge" aria-hidden="true"><span class="stage-live-dot"></span><span id="stageLiveText">连接中</span></div>
+          <video id="videoStream" autoplay muted playsinline></video>
+          <div class="video-placeholder" id="videoPlaceholder">正在连接视频预览…</div>
+          <canvas id="fenceCanvas" class="fence-canvas"></canvas>
+          <div class="canvas-hint" id="canvasHint" hidden>围栏加载中…</div>
+        </div>
+      </section>
+
+      <aside class="status-panel">
+        <section id="monitorStatusPanel" class="panel-card">
+          <div class="panel-heading"><div><p class="eyebrow">当前摄像头</p><h2>安全状态</h2></div><span id="safetyLevel" class="safety-level" data-tone="pending">等待数据</span></div>
+          <p class="safety-message" id="safetyMessage">正在等待安全摄像头和检测结果。</p>
+          <div class="safety-alert-rows" id="safetyAlertRows">
+            <section class="safety-alert-row danger" id="dangerAlertRow" hidden><strong>有人进入禁入区</strong><span id="dangerAlertDetail">请立即查看现场</span></section>
+            <section class="safety-alert-row warning" id="warningAlertRow" hidden><strong>中厅人数较多</strong><span id="warningAlertDetail">请留意现场人员情况</span></section>
+          </div>
+          <div class="people-metrics">
+            <div><span>现场人数</span><strong id="peopleValue">--</strong></div>
+            <div><span>围栏内人数</span><strong id="violatorValue">--</strong></div>
+          </div>
+          <dl class="facts compact-facts">
+            <dt>告警区域</dt><dd id="fenceNameValue">--</dd>
+            <dt>更新时间</dt><dd id="updatedValue">--</dd>
+          </dl>
+          <span class="technical-status" id="captureValue"></span><span class="technical-status" id="detectionValue"></span>
+          <section class="global-alert" id="globalAlert" hidden>其他安全摄像头存在告警</section>
+          <div class="panel-footer"><button id="openFenceEditorButton" type="button">编辑电子围栏</button><p class="panel-note button-reason" id="cameraNote">--</p></div>
+        </section>
+
+        <section id="fenceEditorPanel" class="panel-card fence-editor" hidden>
+          <div class="panel-heading"><div><p class="eyebrow">当前摄像头</p><h2>电子围栏编辑</h2></div><button type="button" class="text-button" id="cancelFenceEditButton">取消</button></div>
+          <p class="panel-note" id="fenceEditorStatus">围栏编辑将直接作用于当前视频画面。</p>
+          <label>围栏名称<input id="fenceNameInput" type="text" placeholder="禁入区 A"></label>
+          <div class="fence-editor-scroll"><div class="fence-list" id="fenceList"></div>
+          <p class="delete-confirm" id="deleteConfirm" hidden>确定删除当前围栏？<button type="button" id="confirmDeleteButton">确认删除</button><button type="button" class="text-button" id="cancelDeleteButton">取消</button></p>
+          <p class="delete-confirm" id="switchConfirm" hidden>当前围栏尚未保存。<button type="button" id="continueEditButton">继续编辑</button><button type="button" id="discardSwitchButton">放弃并切换</button><button type="button" id="saveSwitchButton">保存后切换</button></p>
+          </div>
+          <div class="editor-footer">
+          <div class="editor-actions">
+            <button type="button" id="newFenceButton">新建围栏</button>
+            <button type="button" id="finishFenceButton" class="secondary">完成绘制</button>
+            <button type="button" id="deleteFenceButton" class="secondary">删除围栏</button>
+          </div>
+          <div class="editor-actions">
+            <button type="button" id="saveFenceButton">保存修改</button>
+            <button type="button" id="discardFenceButton" class="secondary">放弃修改</button>
+          </div>
+          </div>
+        </section>
+      </aside>
+    </section>
+
+    <section class="camera-slots" aria-label="安全摄像头">
+      <div class="slots-heading"><div><p class="eyebrow">安全摄像头</p><h2>预览与识别状态</h2></div><p>视频预览配置仅保存在当前浏览器，不会修改 310B 或 MediaMTX。</p></div>
+      <div class="slot-grid" id="cameraSlots"></div>
+    </section>
+  </main>
+
+  <dialog id="cameraConfigDialog" class="camera-dialog">
+    <form method="dialog" id="cameraConfigForm">
+      <h2>配置视频预览</h2>
+      <label>摄像头显示名称<input id="configCameraName" required maxlength="40"></label>
+      <label>WHEP 地址<input id="configWebrtcUrl" type="url" placeholder="http://host:8889/path/whep"></label>
+      <p>此设置只用于当前浏览器的工作人员视频预览，不会修改 310B 后端安全识别源，也不会修改 MediaMTX。</p>
+      <div class="dialog-actions"><button value="cancel" class="secondary">取消</button><button type="submit" value="default" id="saveCameraConfigButton">保存</button></div>
+    </form>
+  </dialog>
+
+  <script src="js/staff_ws_client.js?v=panel-ws2"></script>
+  <script src="http://192.168.137.1:8889/safety/reader.js"></script>
+  <script src="control.js?v=staff-console-v2"></script>
+</body>
+</html>

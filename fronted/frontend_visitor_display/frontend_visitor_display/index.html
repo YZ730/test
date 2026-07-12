@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>熊出没 IP 互动展示端</title>
+  <link rel="stylesheet" href="style.css?v=photo-hud-1692">
+</head>
+<body>
+  <main class="app display-app" id="controlPanel" data-current-mode="action">
+    <!-- Safety alert: rendered from display_state.safety_banner. -->
+    <div id="crowdAlert" class="crowd-alert" role="alert" aria-live="assertive" hidden>
+      <span class="crowd-alert-icon">⚠</span>
+      <span class="crowd-alert-text">人流密集，请注意安全</span>
+    </div>
+
+    <header class="topbar">
+      <div class="brand" aria-label="项目标题">
+        <div class="brand-mark">IP</div>
+        <div>
+          <h1>熊出没 IP 互动展示端</h1>
+          <p class="subtitle">华强 × 昇腾 310B 识别联动 Demo</p>
+        </div>
+      </div>
+      <section class="status-panel" aria-live="polite">
+        <div class="status-label">当前状态</div>
+        <div class="status-value"><span class="status-dot"></span><span id="statusText">待机中</span></div>
+      </section>
+    </header>
+
+    <section class="stage-wrap">
+      <div class="stage-area">
+        <div id="stage" class="stage" data-action="idle" aria-label="动画舞台">
+          <video id="idleVideo" class="idle-video"
+                 src="assets/animations/bear_stay.mp4"
+                 autoplay loop muted playsinline preload="auto"
+                 aria-hidden="true"></video>
+          <div class="mountains"></div>
+          <div class="clouds">
+            <div class="cloud"></div>
+            <div class="cloud second"></div>
+          </div>
+          <div class="grass"></div>
+          <video id="actionVideo" class="action-video" playsinline preload="auto"></video>
+          <div class="effects" aria-hidden="true">
+            <span class="spark"></span>
+            <span class="spark"></span>
+            <span class="spark"></span>
+            <span class="spark"></span>
+            <span class="heart-pop"></span>
+          </div>
+          <div class="speech" aria-hidden="true">
+            <div class="bubble">
+              <strong>欢迎来到互动区</strong>
+              <span>挥手、比心或点赞，和角色一起互动。</span>
+            </div>
+          </div>
+          <div class="bears">
+            <div class="bear-slot da" id="bearDa">
+              <img class="bear-img" alt="熊大素材">
+              <div class="css-bear" aria-hidden="true">
+                <div class="ear left"></div>
+                <div class="ear right"></div>
+                <div class="head">
+                  <div class="eye left"></div>
+                  <div class="eye right"></div>
+                  <div class="muzzle"></div>
+                  <div class="nose"></div>
+                  <div class="mouth"></div>
+                </div>
+                <div class="body"></div>
+                <div class="arm left"><div class="paw"></div></div>
+                <div class="arm right"><div class="paw"></div></div>
+                <div class="label">熊大</div>
+              </div>
+            </div>
+            <div class="bear-slot er" id="bearEr">
+              <img class="bear-img" alt="熊二素材">
+              <div class="css-bear" aria-hidden="true">
+                <div class="ear left"></div>
+                <div class="ear right"></div>
+                <div class="head">
+                  <div class="eye left"></div>
+                  <div class="eye right"></div>
+                  <div class="muzzle"></div>
+                  <div class="nose"></div>
+                  <div class="mouth"></div>
+                </div>
+                <div class="body"></div>
+                <div class="arm left"><div class="paw"></div></div>
+                <div class="arm right"><div class="paw"></div></div>
+                <div class="label">熊二</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="story-stage" id="storyStage" aria-hidden="true">
+            <img class="story-scene-image" id="storySceneImage" alt="剧情场景">
+            <div class="story-layer-stage" id="storyLayerStage" aria-hidden="true">
+              <img class="story-layer-img story-layer-base" id="storyLayerBase" alt="">
+              <img class="story-layer-img story-layer-bubble" id="storyLayerBubble1" alt="">
+              <img class="story-layer-img story-layer-bubble" id="storyLayerBubble2" alt="">
+              <img class="story-layer-img story-layer-bubble" id="storyLayerBubble3" alt="">
+              <img class="story-layer-img story-layer-prompt-img" id="storyLayerPrompt" alt="">
+            </div>
+            <div class="story-progress" id="storyProgress">第 1 / 4 幕</div>
+            <div class="story-status" id="storyStatus">
+              <span class="story-status-text" id="storyStatusText">等待你做出【惊喜】表情</span>
+              <span class="story-countdown" id="storyCountdown">8s</span>
+            </div>
+            <div class="story-finale" id="storyFinale" aria-hidden="true">
+              <div class="story-finale-card">
+                <h2>故事完结</h2>
+                <p>守护森林才是真正的宝藏！可以再挑战一次，或返回首页继续互动。</p>
+                <div class="story-finale-actions">
+                  <button type="button" class="replay image-button image-button--small" id="storyReplay" data-button-art="replay" aria-label="再玩一次">
+                    <img class="image-button__image" src="assets/ui/button-replay.png" alt="" draggable="false">
+                    <span class="image-button__fallback">再玩一次</span>
+                  </button>
+                  <button type="button" class="home image-button image-button--small" id="storyToHome" data-button-art="home" aria-label="返回首页">
+                    <img class="image-button__image" src="assets/ui/button-home.png" alt="" draggable="false">
+                    <span class="image-button__fallback">返回首页</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="game-stage" id="gameStage" aria-hidden="true">
+            <iframe class="game-frame" id="bearRunnerFrame" title="森林快跑" data-src="game/game/dist/index.html"></iframe>
+            <div class="game-loading" id="gameLoading" role="status" aria-live="polite">
+              <div class="game-loading-card">
+                <strong>游戏加载中</strong>
+                <span>正在准备森林快跑</span>
+              </div>
+            </div>
+            <div class="game-fallback-panel" id="gameFallback" hidden>
+              <div class="game-fallback-card">
+                <h2>游戏加载失败</h2>
+                <p>可以重新加载游戏，或返回首页继续动作互动。</p>
+                <div class="game-fallback-actions">
+                  <button type="button" class="image-button image-button--small" id="gameReload" data-button-art="replay" aria-label="重新加载">
+                    <img class="image-button__image" src="assets/ui/button-replay.png" alt="" draggable="false">
+                    <span class="image-button__fallback">重新加载</span>
+                  </button>
+                  <button type="button" class="image-button image-button--small" id="gameToHome" data-button-art="home" aria-label="返回首页">
+                    <img class="image-button__image" src="assets/ui/button-home.png" alt="" draggable="false">
+                    <span class="image-button__fallback">返回首页</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+            <button type="button" class="game-exit image-button image-button--small" id="gameExit" data-button-art="home" aria-label="返回首页">
+              <img class="image-button__image" src="assets/ui/button-home.png" alt="" draggable="false">
+              <span class="image-button__fallback">返回首页</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="hero-actions action-home" aria-label="游客入口">
+          <button class="primary mode-button image-button image-button--large" type="button" data-button-art="game" data-mode="game" aria-label="游戏模式">
+            <img class="image-button__image" src="assets/ui/button-game.png" alt="" draggable="false">
+            <span class="image-button__fallback">游戏模式</span>
+          </button>
+          <button class="primary mode-button image-button image-button--large" type="button" data-button-art="story" data-mode="story" aria-label="进入剧情">
+            <img class="image-button__image" src="assets/ui/button-story.png" alt="" draggable="false">
+            <span class="image-button__fallback">进入剧情</span>
+          </button>
+          <button class="image-button image-button--large" type="button" data-button-art="ar" data-open-ar aria-label="AR 合影">
+            <img class="image-button__image" src="assets/ui/button-ar.png" alt="" draggable="false">
+            <span class="image-button__fallback">AR 合影</span>
+          </button>
+        </div>
+      </div>
+
+      <aside class="story-flow" aria-label="剧情流程">
+        <section class="info-panel" id="storyPanel">
+          <h2>森林寻宝剧本</h2>
+          <p id="storyTitle">第 1 / 4 幕：藏宝图现世</p>
+          <span id="storyText">跟随画面提示做出目标表情，识别成功即可推进剧情。</span>
+        </section>
+        <button class="mode-button image-button image-button--small" type="button" data-button-art="home" data-mode="action" aria-label="返回首页">
+          <img class="image-button__image" src="assets/ui/button-home.png" alt="" draggable="false">
+          <span class="image-button__fallback">返回首页</span>
+        </button>
+      </aside>
+
+      <div class="log" id="eventLog" hidden>事件日志：等待触发。</div>
+    </section>
+
+    <section class="action-details action-home" aria-label="动作模式信息">
+      <section class="interaction-hud" aria-label="互动人数和动作状态">
+        <div class="interaction-hud__content">
+          <div class="interaction-hud__label">互动人数</div>
+          <div class="interaction-hud__count">
+            <span id="peopleCount">0</span>
+            <small>人</small>
+          </div>
+          <div class="interaction-hud__action">
+            <span>动作状态</span>
+            <strong id="bubbleTitle">idle</strong>
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <footer>V2.0 Demo · PC 展示端 · 310B 识别端接口预留</footer>
+  </main>
+
+  <script src="js/gesture_action_map.js?v=action-sound-map-v1"></script>
+  <script src="js/animation_controller.js?v=action-sound-map-v1"></script>
+  <script src="js/story_mode.js?v=crowd-alert"></script>
+  <script src="js/action_mode.js?v=thumb-action"></script>
+  <script src="js/display_ws_client.js?v=ws-display"></script>
+  <script src="js/api_client.js?v=crowd-alert"></script>
+  <script src="js/image_button.js?v=image-buttons"></script>
+  <script src="main.js?v=photo-hud-1692"></script>
+</body>
+</html>

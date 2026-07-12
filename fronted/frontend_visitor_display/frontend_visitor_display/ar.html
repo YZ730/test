@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>熊出没 IP AR 拍照</title>
+  <link rel="stylesheet" href="style.css?v=photo-hud-1692">
+</head>
+<body>
+  <main class="app ar-app">
+    <div id="crowdAlert" class="crowd-alert" role="alert" aria-live="assertive" hidden>
+      <span class="crowd-alert-icon">⚠</span>
+      <span class="crowd-alert-text">安全提示</span>
+    </div>
+
+    <header class="topbar">
+      <div class="brand" aria-label="熊出没 IP AR">
+        <div class="brand-mark">AR</div>
+        <div>
+          <h1>熊出没 IP AR 拍照</h1>
+          <p class="subtitle">视频来自 310B，浏览器合成照片，PC 照片服务负责保存与下载</p>
+        </div>
+      </div>
+      <section class="status-panel" aria-live="polite">
+        <div class="status-label">AR 状态</div>
+        <div class="status-value"><span class="status-dot"></span><span id="arPageStatus">等待连接视频流</span></div>
+      </section>
+    </header>
+
+    <section class="ar-page-wrap">
+      <div class="ar-camera-shell" id="arCaptureArea" aria-label="AR 拍照画面">
+        <div class="ar-media-plane" data-aspect="photo-output">
+          <img id="videoFeed" class="ar-video-feed" alt="310B 实时视频流">
+          <div class="ar-empty" id="arEmpty">等待 310B 视频流</div>
+          <img id="arOverlayPreview" class="ar-overlay-preview" src="assets/ar_overlay.png" alt="" aria-hidden="true">
+        </div>
+        <div class="ar-countdown" id="arCountdown" aria-live="assertive"></div>
+        <div class="ar-qr-card" id="qrCard" hidden>
+          <div id="qrCode" class="ar-qr-code"></div>
+          <p>扫码获取照片</p>
+        </div>
+      </div>
+
+      <aside class="control-panel ar-side-panel">
+        <section class="info-panel">
+          <h2>视频来源</h2>
+          <p id="arApiText">310B 干净视频流</p>
+          <span>正式模式读取 /ar_video_feed，不会把骨架和调试文字拍进合影。</span>
+        </section>
+        <section class="info-panel">
+          <h2>照片保存</h2>
+          <p id="captureStatus">等待拍照</p>
+          <span id="captureDetail">建议使用 photos=http://PC-IP:3000 指定 PC 照片服务。</span>
+        </section>
+        <button class="primary image-button image-button--small" type="button" id="captureButton" data-button-art="capture" aria-label="开始拍照">
+          <img class="image-button__image" src="/assets/ui/button-capture.png" alt="" draggable="false">
+          <span class="image-button__fallback">开始拍照</span>
+        </button>
+        <button class="image-button image-button--small" type="button" id="backToHome" data-button-art="home" aria-label="返回首页">
+          <img class="image-button__image" src="/assets/ui/button-home.png" alt="" draggable="false">
+          <span class="image-button__fallback">返回首页</span>
+        </button>
+      </aside>
+    </section>
+
+    <footer>手机和 PC 在同一网络后，扫码即可打开 PC 上的照片下载页。</footer>
+  </main>
+
+  <script src="js/display_ws_client.js?v=ws-display"></script>
+  <script src="js/simple_qr.js"></script>
+  <script src="js/image_button.js?v=image-buttons"></script>
+  <script src="js/ar_page.js?v=photo-hud-1692"></script>
+</body>
+</html>

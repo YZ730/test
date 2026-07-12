@@ -1,0 +1,5 @@
+.agents/
+tmp/
+__pycache__/
+*.pyc
+fronted/frontend_visitor_display/frontend_visitor_display/generated/photos/

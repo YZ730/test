@@ -1,0 +1,8 @@
+flask>=2.3
+flask-sock>=0.7.0
+numpy>=1.23
+opencv-python>=4.8
+websocket-client>=1.6
+
+# Install on Ascend/310B according to the target environment:
+# ais_bench / ais-bench runtime package that provides ais_bench.infer.interface

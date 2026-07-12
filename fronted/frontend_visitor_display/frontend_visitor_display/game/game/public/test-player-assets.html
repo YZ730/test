@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>森林快跑 · 8 帧人物素材验收</title>
+    <style>
+      :root { color-scheme: dark; font-family: "Microsoft YaHei", system-ui, sans-serif; }
+      body { margin: 0; min-height: 100vh; background: #102319; color: #f8edd6; }
+      main { max-width: 1180px; margin: 0 auto; padding: 32px 20px; }
+      h1 { margin: 0 0 8px; font-size: 28px; }
+      p { color: #d4dec9; line-height: 1.6; }
+      .checker { background: repeating-conic-gradient(#e4e4e4 0 25%, #cfcfcf 0 50%) 50% / 24px 24px; }
+      .preview { display: grid; grid-template-columns: 260px 1fr; gap: 24px; align-items: center; margin: 24px 0; padding: 22px; border: 1px solid #56745d; border-radius: 18px; background: #1a3728; }
+      .run-stage { height: 230px; display: grid; place-items: end center; overflow: hidden; border-radius: 12px; }
+      .runner { width: 156px; height: 156px; background-image: url("assets/game/player-run.png"); background-size: 800% 100%; background-repeat: no-repeat; animation: run 0.571s steps(8) infinite; }
+      @keyframes run { from { background-position: 0 0; } to { background-position: 100% 0; } }
+      .frames { display: grid; grid-template-columns: repeat(4, minmax(150px, 1fr)); gap: 14px; }
+      .frame-card { padding: 10px; border-radius: 12px; background: #1a3728; border: 1px solid #56745d; }
+      .frame { aspect-ratio: 435 / 434; background-image: url("assets/game/player-run.png"); background-size: 800% 100%; background-repeat: no-repeat; }
+      .frame-card p { margin: 8px 0 0; font-size: 13px; text-align: center; }
+      .f1 { background-position: 0% 0; } .f2 { background-position: 14.2857% 0; } .f3 { background-position: 28.5714% 0; } .f4 { background-position: 42.8571% 0; }
+      .f5 { background-position: 57.1429% 0; } .f6 { background-position: 71.4286% 0; } .f7 { background-position: 85.7143% 0; } .f8 { background-position: 100% 0; }
+      .pass { color: #9be99e; }
+      @media (max-width: 720px) { .preview { grid-template-columns: 1fr; } .frames { grid-template-columns: repeat(2, minmax(130px, 1fr)); } }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>8 帧跑步人物素材验收</h1>
+      <p>每一帧均为透明背景，脚底统一贴合绿色基线；上方预览按游戏实际的 14fps、156px 显示尺寸循环播放。</p>
+      <section class="preview">
+        <div class="run-stage checker"><div class="runner" aria-label="8 帧跑步动画预览"></div></div>
+        <div><h2>实时循环预览</h2><p class="pass">已使用 8 × 435 × 434 精灵图。请观察至少两个完整周期，确认没有背景残留、脚底跳动或瘸腿姿势。</p></div>
+      </section>
+      <section class="frames checker">
+        <div class="frame-card"><div class="frame f1"></div><p>1 · 左脚落地</p></div>
+        <div class="frame-card"><div class="frame f2"></div><p>2 · 左脚承重</p></div>
+        <div class="frame-card"><div class="frame f3"></div><p>3 · 过渡摆腿</p></div>
+        <div class="frame-card"><div class="frame f4"></div><p>4 · 右脚前摆</p></div>
+        <div class="frame-card"><div class="frame f5"></div><p>5 · 右脚落地</p></div>
+        <div class="frame-card"><div class="frame f6"></div><p>6 · 右脚承重</p></div>
+        <div class="frame-card"><div class="frame f7"></div><p>7 · 过渡摆腿</p></div>
+        <div class="frame-card"><div class="frame f8"></div><p>8 · 左脚前摆</p></div>
+      </section>
+    </main>
+  </body>
+</html>
